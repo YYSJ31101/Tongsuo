@@ -591,6 +591,10 @@ int tls_collect_extensions_ntls(SSL *s, PACKET *packet, unsigned int context,
                 && type != TLSEXT_TYPE_signed_certificate_timestamp
                 && (s->ext.extflags[idx] & SSL_EXT_FLAG_SENT) == 0
 								) {
+            // 兼容非标Server，收到 ec_point_formats（0x0b）时静默忽略
+            if (type == TLSEXT_TYPE_ec_point_formats) {
+                continue;
+            }
             SSLfatal_ntls(s, SSL_AD_UNSUPPORTED_EXTENSION,
                      SSL_R_UNSOLICITED_EXTENSION);
             goto err;
